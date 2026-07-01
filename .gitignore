@@ -1,0 +1,9 @@
+__pycache__/ 
+*.pyc 
+charactervenv/ 
+venv/ 
+db.sqlite3 
+*.exe 
+*.msi 
+.idea/ 
+.vscode/ 

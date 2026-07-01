@@ -1,0 +1,18 @@
+# Python cache
+__pycache__/
+*.pyc
+
+# Virtual environment
+charactervenv/
+venv/
+
+# DB
+db.sqlite3
+
+# Installers
+*.exe
+*.msi
+
+# IDE
+.idea/
+.vscode/
