@@ -5,14 +5,18 @@
     <meta charset="UTF-8">
     <title>Title</title>
     <style>
+        html{
+        background:#3a0000 url('{% static 'red1.jpg' %}') no-repeat center center fixed !important;
+        background-size:cover !important;
+        min-height:100%;
+        overscroll-behavior:none;
+        }
         body{
-        background-image: url('{% static 'red1.jpg' %}');
-        background-repeat: no-repeat;
-        background-attachment: fixed;
-        background-position: center;
-        background-size:100%100%;
+        background:transparent !important;
         padding:0px;
         margin:0px;
+        overflow-x:hidden;
+        overscroll-behavior:none;
         }
         .imgg{
         position:fixed;
@@ -155,28 +159,38 @@ margin-top:-100px;
 }
 
 
+
+/* keep the login card dark (no white box) and let it grow with messages */
+.container-login100{ min-height:auto !important; padding:40px 15px 60px !important; background:transparent !important; }
+.wrap-login100{ background:rgba(0,0,0,0.35) !important; padding:40px 60px !important; align-items:center; width:960px; max-width:95%; }
+form.login100-form{ margin:0 !important; height:auto !important; width:400px; max-width:100%; padding:30px 40px 30px !important; box-sizing:border-box; }
+form.login100-form .login100-form-btn{ width:100% !important; margin:0 !important; }
+.login-msg{ color:#ffeb3b; text-align:center; font-weight:bold; margin:0 0 10px; }
+.login-links{ text-align:center; padding-top:20px; }
+.login-links a{ color:#fff; }
+.login-links a:hover{ color:#ffeb3b; }
     </style>
     <!--===============================================================================================-->
 	<link rel="icon" type="image/png" href="url('{% static 'favicon.ico' %}')"/>
 <!--===============================================================================================-->
-	<link rel="stylesheet" type="text/css" href="static/vendor1/bootstrap/css/bootstrap.min.css">
+	<link rel="stylesheet" type="text/css" href="/static/vendor1/bootstrap/css/bootstrap.min.css">
 <!--===============================================================================================-->
-	<link rel="stylesheet" type="text/css" href="static/fonts/font-awesome-4.7.0/css/font-awesome.min.css">
+	<link rel="stylesheet" type="text/css" href="/static/fonts/font-awesome-4.7.0/css/font-awesome.min.css">
 <!--===============================================================================================-->
-	<link rel="stylesheet" type="text/css" href="static/vendor1/animate/animate.css">
+	<link rel="stylesheet" type="text/css" href="/static/vendor1/animate/animate.css">
 <!--===============================================================================================-->
-	<link rel="stylesheet" type="text/css" href="static/vendor1/css-hamburgers/hamburgers.min.css">
+	<link rel="stylesheet" type="text/css" href="/static/vendor1/css-hamburgers/hamburgers.min.css">
 <!--===============================================================================================-->
-	<link rel="stylesheet" type="text/css" href="static/vendor1/select2/select2.min.css">
+	<link rel="stylesheet" type="text/css" href="/static/vendor1/select2/select2.min.css">
 <!--===============================================================================================-->
-	<link rel="stylesheet" type="text/css" href="static/css/util.css">
-	<link rel="stylesheet" type="text/css" href="static/css/main.css">
+	<link rel="stylesheet" type="text/css" href="/static/css/util.css">
+	<link rel="stylesheet" type="text/css" href="/static/css/main.css">
 </head>
 <body>
 
-<div id="a11" style="width:1200px;height:150px;font-family:georgia;color:white;font-size:30px;letter-spacing:2px;text-align:center;font-weight:bold;line-height:45px;margin-left:80px;margin-top:20px;">CHARACTERIZING AND PREDICTING EARLY REVIEWERS FOR EFFECTIVE PRODUCT MARKETING ON E-COMMERCE WEBSITES</div>
+<div id="a11" style="max-width:1200px;width:92%;font-family:georgia;color:white;font-size:30px;letter-spacing:2px;text-align:center;font-weight:bold;line-height:45px;margin:20px auto 40px;">CHARACTERIZING AND PREDICTING EARLY REVIEWERS FOR EFFECTIVE PRODUCT MARKETING ON E-COMMERCE WEBSITES</div>
 
-<div class="image2" style="width:1000px;height:300px;border:10px solid  white;margin-left:180px;"></div>
+<div class="image2" style="max-width:1000px;width:90%;height:300px;border:10px solid  white;margin:0 auto;box-sizing:border-box;"></div>
 
 <div class="limiter">
 		<div class="container-login100">
@@ -187,13 +201,13 @@ margin-top:-100px;
 				</div>
 				</div>
 
-				<form class="login100-form validate-form" method="post" style="margin-top:-350px;height:400px;width:400px;">
+				<form class="login100-form validate-form" method="post">
 					{% csrf_token %}
 					<span class="login100-form-title" style="color:yellow">
 						Member Login
 					</span>
 
-					<div class="wrap-input100 validate-input" data-validate = "Valid email is required: ex@abc.xyz">
+					<div class="wrap-input100 validate-input" data-validate = "User ID is required">
 						<input class="input100" type="text" name="username" placeholder="User ID">
 						<span class="focus-input100"></span>
 						<span class="symbol-input100">
@@ -209,64 +223,37 @@ margin-top:-100px;
 						</span>
 					</div>
 
+					{% if msg %}
+					<p class="login-msg">{{ msg }}</p>
+					{% endif %}
+
 					<div class="container-login100-form-btn">
-						<button class="login100-form-btn">
+						<button type="submit" class="login100-form-btn">
 							Login
 						</button>
 					</div>
                     <div class="container-login100-form-btn">
-						<button class="login100-form-btn" style="margin-top:-20px;">
-							<td colspan="2" align="center"><a href="{% url 'user:registration' %}" style="color:white">Registration</a></td>
-						</button>
-					</div>
-
-
-
-					<div class="text-center p-t-136">
-						<a class="txt2" href="#">
-							Create your Account
-							<i class="fa fa-long-arrow-right m-l-5" aria-hidden="true"></i>
+						<a href="{% url 'user:registration' %}" class="login100-form-btn" style="color:white; text-decoration:none;">
+							Registration
 						</a>
 					</div>
 				</form>
 			</div>
 		</div>
 	</div>
-<script>
-(function(){
-        var imgLen = document.getElementById('imgGallary');
-        var images = imgLen.getElementsByTagName('img');
-        var counter = 1;
-
-        if(counter <= images.length){
-            setInterval(function(){
-                images[0].src = images[counter].src;
-                console.log(images[counter].src);
-                counter++;
-
-                if(counter === images.length){
-                    counter = 1;
-                }
-            },4000);
-        }
-})();
-</script>
-<script src="static/vendor/jquery/jquery-3.2.1.min.js"></script>
+<script src="/static/vendor1/jquery/jquery-3.2.1.min.js"></script>
 <!--===============================================================================================-->
-	<script src="static/vendor/bootstrap/js/popper.js"></script>
-	<script src="static/vendor/bootstrap/js/bootstrap.min.js"></script>
 <!--===============================================================================================-->
-	<script src="static/vendor/select2/select2.min.js"></script>
 <!--===============================================================================================-->
-	<script src="static/vendor/tilt/tilt.jquery.min.js"></script>
+	<script src="/static/vendor1/tilt/tilt.jquery.min.js"></script>
 	<script >
 		$('.js-tilt').tilt({
 			scale: 1.1
 		})
 	</script>
 <!--===============================================================================================-->
-	<script src="static/js/main.js"></script>
 
+	<script src="/static/js/main.js"></script>
 </body>
 </html>
 

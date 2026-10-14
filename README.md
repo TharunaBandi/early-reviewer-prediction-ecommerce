@@ -1,62 +1,105 @@
 # Early Reviewer Prediction — E-Commerce Sentiment Platform
 
-A Django-based e-commerce application built as an academic team project, exploring how early product reviews can be characterized and flagged by sentiment to support marketing decisions.
-
-> **Note:** This was a group academic project. My contributions were focused on the **database (SQL schema and queries)** and the **frontend** (page templates, styling, and integrating the UI with the Django views) rather than the sentiment-tagging logic or backend views.
+A Django e-commerce web application, built as our final-year **team project**, that characterizes and **predicts early reviewers** of products and uses early reviewers' sentiment to predict how a product will be rated later. It works on reviews written inside the app and on public **Amazon** and **Yelp** review datasets.
 
 ## What it does
 
-- **User side:** registration/login, product browsing, cart & purchase flow, and the ability to leave a rating + written review on purchased products.
-- **Sentiment tagging:** each review is scanned against curated positive/negative keyword lists at submission time and tagged as `positive`, `negative`, or `neutral`. This is a **rule-based (lexicon-matching) approach**, not a trained ML/NLP model — worth knowing going in if this comes up in an interview.
-- **Admin side:** product upload/management and dashboards (via Chart.js-style views) breaking down review sentiment by product category, customer profession, and location — the "characterizing early reviewers" part of the project.
-- **Vendor module:** basic vendor-facing views for managing listings.
+- **Customer side:** registration and login, product browsing, cart and purchase flow, and rating + review submission.
+- **Sentiment tagging:** every review is tagged `positive`, `negative` or `neutral` using a **rule-based keyword (lexicon) approach** (`user/words.py`, `user/sentiment.py`). Phrases like "not good" are treated as negative.
+- **Dataset import:** a management command loads Amazon and Yelp review CSVs into MySQL and tags their sentiment.
+- **Identifying early reviewers:** for every product/business, the first 10% of its reviews (by date) are marked as **early reviews**.
+- **Predicting early reviewers:** for reviewers with 3 or more reviews, if at least 50% of their past reviews were early reviews, the app predicts that their next (latest) review will also be an early review, then checks the prediction against what actually happened and shows the accuracy.
+- **Predicting product ratings from early reviewers:** if at least 50% of a product's early reviews are positive, it is predicted to be **well rated** by later reviewers; this is checked against the later reviews' real average star rating, with accuracy.
+- **Admin dashboard:** product upload, charts of reviews by product/vendor, by customer profession, by location, and by sentiment, plus an **Early Reviewers results page** (both predictions with tables, chart and accuracy).
 
 ## Tech Stack
 
-- **Backend:** Python, Django
-- **Database:** MySQL / SQLite
-- **Frontend:** HTML, CSS (Bootstrap-based template), JavaScript
-- **Sentiment logic:** keyword/lexicon matching (see `user/words.py`)
+- **Backend:** Python, Django 2.1
+- **Database:** MySQL (`opinionmining`); SQLite option for local testing
+- **Frontend:** HTML, CSS (Bootstrap), JavaScript, CanvasJS charts
+- **Sentiment:** rule-based keyword matching (not a trained ML model)
+
+## Database Design (MySQL)
+
+| Table | Purpose | Key relationships |
+|---|---|---|
+| `user_users` | Customers (name, profession, location, …) | — |
+| `admins_prodcuts` | Products uploaded by admin | — |
+| `user_purchase` | Cart / purchases | `customer_id → user_users`, `purhased_id → admins_prodcuts` |
+| `user_feedback` | In-app ratings, reviews and sentiment | `user_id → user_users`, `product_id → admins_prodcuts` |
+| `admins_datasetreview` | Imported Amazon/Yelp reviews with sentiment and `is_early` flag | indexed on `(source, item_id)` and `review_date` |
 
 ## Project Structure
 
 ```
 CHARACTERIZING AND PREDICTING/
-├── admins/      # admin dashboard, product management, sentiment charts
-├── user/        # customer-facing views, cart, reviews, sentiment tagging
-├── vendor/      # vendor-facing views
-├── CHARACTERIZING_AND_PREDICTING/   # Django project settings/urls
-├── css/, js/, fonts/, vendor1/      # frontend template assets
+├── admins/
+│   ├── early_reviewers.py              # mark early reviewers, predict early reviewers, predict ratings
+│   ├── management/commands/
+│   │   ├── import_reviews.py           # import Amazon / Yelp CSVs
+│   │   ├── load_sample_data.py         # load the sample products/reviews from opinionmining.sql
+│   │   └── mark_early_reviewers.py     # flag the first 10% of reviews per item
+│   ├── models.py                       # Prodcuts, DatasetReview
+│   └── views.py                        # admin pages, charts, early reviewer results
+├── user/                               # customer views, cart, reviews, sentiment
+├── vendor/
+├── assets/templates/                   # page templates (user, admins, general)
+├── CHARACTERIZING_AND_PREDICTING/      # settings and URLs
+├── opinionmining.sql                   # MySQL database dump
 └── manage.py
 ```
 
-## My Contribution
+## Team & My Contribution
 
-- **Database (SQL):** Designed/worked on the relational schema linking users, products, purchases, and feedback (see `opinionmining.sql`), including foreign key relationships between `Users`, `Prodcuts`, `Purchase`, and `Feedback`, and wrote queries used for the admin-side sentiment breakdown charts (by product, profession, and location).
-- **Frontend:** Built out the customer- and admin-facing page templates (registration, login, product listing, cart, review submission, admin dashboards), styled using the Bootstrap-based template assets, and wired the templates up to their corresponding Django views/URLs.
+This was a team project. **My part was the MySQL database and the frontend:**
+- **Database:** the relational schema linking users, products, purchases and feedback, and the queries behind the admin charts (by product/vendor, profession, location and sentiment); later the `DatasetReview` table for imported Amazon/Yelp reviews.
+- **Frontend:** the page templates (login, registration, product listing, cart, review pages, admin dashboard and charts) and the **Early Reviewers results page**.
 
 ## Setup
 
 ```bash
-pip install -r requirements.txt
+cd "CHARACTERIZING AND PREDICTING/CHARACTERIZING AND PREDICTING"
+pip install -r requirements.txt          # use Python 3.8
+# create the MySQL database "opinionmining" and import opinionmining.sql
+# set MySQL credentials as environment variables (never commit passwords):
+#   MYSQL_USER (default root), MYSQL_PASSWORD, MYSQL_HOST, MYSQL_PORT, MYSQL_DATABASE
 python manage.py migrate
 python manage.py runserver
 ```
 
-## Known Limitations
+**Quick local run without MySQL:** set `USE_SQLITE=1` and Django uses a local SQLite file (`db.sqlite3`) instead — handy for testing.
 
-This was built for coursework, not production, so a few things are intentionally called out here rather than hidden:
+```bash
+# Windows PowerShell
+$env:USE_SQLITE="1"
+python manage.py migrate
+python manage.py load_sample_data      # sample products, customers and reviews from opinionmining.sql
+python manage.py runserver
+```
 
-- Passwords are stored in plain text (no hashing) — would need Django's built-in auth/password hashing for real use.
-- Admin login is currently hardcoded (`admin`/`admin`) rather than using Django's auth system.
-- Sentiment analysis is keyword-based rather than a trained classifier, so it won't generalize well to reviews using words outside the predefined lists.
+`load_sample_data` reads the MySQL dump and saves its rows through the Django models, so the SQLite database gets the same products and reviews. Running it a second time does nothing.
+
+### Load the Amazon and Yelp datasets
+
+Download the CSVs from Kaggle:
+- **Amazon Fine Food Reviews** → `Reviews.csv`
+- **Yelp reviews** → `yelp.csv`
+
+```bash
+python manage.py import_reviews --source amazon --file Reviews.csv --limit 20000
+python manage.py import_reviews --source yelp --file yelp.csv
+python manage.py mark_early_reviewers --percent 10 --min-reviews 10
+```
+
+Then log in as admin (`/admins/`) and open **early reviewers**.
+
+## Limitations
+
+- Sentiment is keyword-based, so it can miss sarcasm or words that are not in the lists.
+- Customer passwords are stored as plain text and the admin login is fixed (`admin` / `admin`) — fine for a college demo, but a real app should use Django's authentication and password hashing.
 
 ## Possible Improvements
 
-- Replace lexicon-based sentiment with a trained classifier (e.g. Naive Bayes or a fine-tuned transformer) trained on labeled review data.
-- Move to Django's built-in authentication and password hashing.
-- Add automated tests for the cart/purchase/review flow.
-
-## About
-
-Academic project exploring early reviewer identification and product review sentiment analysis for e-commerce marketing use cases.
+- Replace keyword sentiment with a trained classifier (e.g. Naive Bayes) on labelled reviews.
+- Use Django's built-in authentication and password hashing.
+- Add automated tests for the cart, purchase and review flow.

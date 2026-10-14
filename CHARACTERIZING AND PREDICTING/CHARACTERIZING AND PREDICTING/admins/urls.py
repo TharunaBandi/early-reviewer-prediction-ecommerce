@@ -10,5 +10,6 @@ urlpattern = [
     url(r'^charts/Knowledge-Based-Opinion/(?P<chart_type>\w+)/$',views.charts1,name='charts1'),
     url(r'^charts/Region-wise-Opinion-Analysis/(?P<chart_type>\w+)/$',views.charts2,name='charts2'),
     url(r'^charts/Sentiment-Wise-Analysis/(?P<chart_type>\w+)/$',views.charts3,name='charts3'),
+    url(r'^early-reviewers/$',views.early_reviewers,name='early_reviewers'),
     url(r'^logout/$',views.logout,name='logout'),
 ]

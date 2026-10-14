@@ -4,12 +4,9 @@
 
 <style>
 .uploadprod{
-margin-left:200px;
-background:);
+margin-left:8%;
 float:left;
 padding:10px;
-
-overflow:scroll;
 }
 table{
 width:30%;
@@ -50,18 +47,21 @@ font-weight: bold;
 ::placeholder{
 color:white;
 }
+.uploadprod a{ color:#ffeb3b; font-weight:bold; }
+.uploadprod label{ color:white; }
  .image{
 border-style:solid;
 height:400px;
 width:550px;
 margin-top:50px;
-margin-left:780px;
+float:right;
+margin-right:4%;
 background: url("{% static '12.png' %}");
  background-size:100%100%;
 }
 </style>
 
-<div class="uploadprod" style="width:500px;height:450px;overflow:scroll;">
+<div class="uploadprod" style="width:500px;">
     <form method="post" autocomplete="off">
         {% csrf_token %}
 <table >
@@ -117,4 +117,5 @@ background: url("{% static '12.png' %}");
 
 </script>
 <div class="image"></div>
+<div style="clear:both;"></div>
 {% endblock %}

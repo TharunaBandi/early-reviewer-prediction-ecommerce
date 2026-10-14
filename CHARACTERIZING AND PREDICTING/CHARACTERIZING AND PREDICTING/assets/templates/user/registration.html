@@ -58,6 +58,17 @@ CHARACTERIZING AND PREDICTING EARLY REVIEWERS FOR EFFECTIVE PRODUCT MARKETING ON
 <div class="login">
 <form method="post" autocomplete="off">
     {% csrf_token %}
+    {% if form.errors %}
+    <div style="background:#fff3cd; color:#7a1a1a; padding:8px 12px; margin-bottom:10px; border-radius:4px;">
+        <b>Please fix the following:</b>
+        <ul style="margin:6px 0 0 18px;">
+        {% for field in form %}{% for error in field.errors %}
+            <li>{{ field.label }}: {{ error }}</li>
+        {% endfor %}{% endfor %}
+        {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+        </ul>
+    </div>
+    {% endif %}
     <table>
         <tr>
             <td><label>Firstname</label></td>

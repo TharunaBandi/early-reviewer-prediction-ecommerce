@@ -13,6 +13,12 @@ class UsersForm(forms.ModelForm):
         model = Users
         fields = ('firstname', 'lastname', 'username', 'password', 'profession', 'email','mobile','location')
 
+    def clean_username(self):
+        username = self.cleaned_data['username'].strip()
+        if Users.objects.filter(username__iexact=username).exists():
+            raise forms.ValidationError('This username is already taken. Please choose another one.')
+        return username
+
 class PurchaseForm(forms.ModelForm):
     class Meta:
         model = Purchase

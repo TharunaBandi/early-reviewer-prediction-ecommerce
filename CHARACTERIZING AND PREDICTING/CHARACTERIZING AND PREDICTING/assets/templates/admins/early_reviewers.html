@@ -1,0 +1,141 @@
+{% extends 'general/general.html' %}
+{% block mainblock %}
+<style>
+    .er-wrap{ height:80%; overflow:auto; padding:0 30px; color:white; }
+    .er-filter{ text-align:center; margin:5px 0 15px; }
+    .er-filter a{ color:yellow; margin:0 10px; text-decoration:none; }
+    .er-filter a.active{ color:red; font-weight:bold; }
+    .er-cards{ text-align:center; margin-bottom:15px; }
+    .er-card{ display:inline-block; width:200px; margin:0 10px; padding:10px;
+              border:1px solid white; background:rgba(0,0,255,0.5); }
+    .er-card b{ display:block; font-size:24px; }
+    .er-table{ width:100%; border-collapse:collapse; margin-top:15px; background:rgba(0,0,0,0.4); }
+    .er-table th, .er-table td{ border:1px solid #ccc; padding:5px 8px; text-align:center; }
+    .er-table th{ background:blue; }
+    .ok{ color:lightgreen; font-weight:bold; }
+    .no{ color:#ff7070; font-weight:bold; }
+    .er-note{ font-size:13px; color:#ddd; text-align:center; }
+</style>
+
+<div class="er-wrap">
+    <div class="er-filter">
+        Source:
+        <a href="{% url 'admins:early_reviewers' %}" class="{% if source == 'all' %}active{% endif %}">All</a>
+        <a href="{% url 'admins:early_reviewers' %}?source=amazon" class="{% if source == 'amazon' %}active{% endif %}">Amazon</a>
+        <a href="{% url 'admins:early_reviewers' %}?source=yelp" class="{% if source == 'yelp' %}active{% endif %}">Yelp</a>
+    </div>
+
+    {% if report.items %}
+    <h3 style="text-align:center;">1. Predicting Early Reviewers</h3>
+    {% if reviewer_report.reviewers %}
+    <div class="er-cards">
+        <div class="er-card">Reviewers evaluated<b>{{ reviewer_report.reviewers }}</b></div>
+        <div class="er-card">Predicted early<b>{{ reviewer_report.predicted_early }}</b></div>
+        <div class="er-card">Actually early<b>{{ reviewer_report.actual_early }}</b></div>
+        <div class="er-card">Accuracy<b>{{ reviewer_report.accuracy }}%</b></div>
+    </div>
+    <p class="er-note">
+        For reviewers with 3 or more reviews: if at least 50% of their past reviews were early reviews,
+        we predict their latest review will also be an early review, then compare with what really happened.
+    </p>
+    <table class="er-table">
+        <tr>
+            <th>Source</th><th>Reviewer ID</th><th>Total reviews</th><th>Past early %</th>
+            <th>Predicted</th><th>Actual (latest review)</th><th>Result</th>
+        </tr>
+        {% for r in reviewer_rows %}
+        <tr>
+            <td>{{ r.source }}</td>
+            <td>{{ r.reviewer_id }}</td>
+            <td>{{ r.total }}</td>
+            <td>{{ r.past_early_pct }}</td>
+            <td>{{ r.predicted }}</td>
+            <td>{{ r.actual }}</td>
+            <td>{% if r.correct %}<span class="ok">Correct</span>{% else %}<span class="no">Wrong</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p class="er-note">Not enough repeat reviewers (3 or more reviews) to make predictions yet.</p>
+    {% endif %}
+
+    <h3 style="text-align:center; margin-top:30px;">2. Predicting Product Ratings from Early Reviewers</h3>
+    <div class="er-cards">
+        <div class="er-card">Items analysed<b>{{ report.items }}</b></div>
+        <div class="er-card">Correct predictions<b>{{ report.correct }}</b></div>
+        <div class="er-card">Accuracy<b>{{ report.accuracy }}%</b></div>
+    </div>
+    <p class="er-note">
+        Early reviewers = first 10% of each item's reviews by date.
+        Prediction: "Well rated" if at least 50% of early reviews are positive.
+        Actual: average star rating of the later reviews (3.5 or more = "Well rated").
+    </p>
+
+    <div id="chartContainer" style="height:380px; width:100%;"></div>
+
+    <table class="er-table">
+        <tr>
+            <th>Source</th><th>Item ID</th><th>Total reviews</th><th>Early reviews</th>
+            <th>Early positive %</th><th>Predicted</th><th>Later avg rating</th><th>Actual</th><th>Result</th>
+        </tr>
+        {% for r in table_rows %}
+        <tr>
+            <td>{{ r.source }}</td>
+            <td>{{ r.item_id }}</td>
+            <td>{{ r.total }}</td>
+            <td>{{ r.early_count }}</td>
+            <td>{{ r.early_positive_pct }}</td>
+            <td>{{ r.predicted }}</td>
+            <td>{{ r.later_avg_rating }}</td>
+            <td>{{ r.actual }}</td>
+            <td>{% if r.correct %}<span class="ok">Correct</span>{% else %}<span class="no">Wrong</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p class="er-note" style="font-size:16px;">
+        No results yet. Import reviews and mark early reviewers first:<br/>
+        python manage.py import_reviews --source amazon --file Reviews.csv --limit 20000<br/>
+        python manage.py mark_early_reviewers
+    </p>
+    {% endif %}
+</div>
+
+{% if report.items %}
+<script>
+window.onload = function () {
+    var chart = new CanvasJS.Chart("chartContainer", {
+        animationEnabled: true,
+        theme: "light2",
+        title: { text: "Early Reviewers' Positive % vs Later Average Rating (top 15 items)" },
+        axisX: { labelAngle: -45 },
+        axisY: { title: "Early positive %", maximum: 100 },
+        axisY2: { title: "Later average rating", minimum: 0, maximum: 5 },
+        legend: { cursor: "pointer" },
+        data: [{
+            type: "column",
+            name: "Early positive %",
+            showInLegend: true,
+            dataPoints: [
+            {% for r in chart_rows %}
+                { y: {{ r.early_positive_pct }}, label: "{{ r.item_id }}" },
+            {% endfor %}
+            ]
+        }, {
+            type: "line",
+            name: "Later average rating",
+            axisYType: "secondary",
+            showInLegend: true,
+            dataPoints: [
+            {% for r in chart_rows %}
+                { y: {{ r.later_avg_rating }}, label: "{{ r.item_id }}" },
+            {% endfor %}
+            ]
+        }]
+    });
+    chart.render();
+}
+</script>
+<script src="https://canvasjs.com/assets/script/canvasjs.min.js"></script>
+{% endif %}
+{% endblock %}

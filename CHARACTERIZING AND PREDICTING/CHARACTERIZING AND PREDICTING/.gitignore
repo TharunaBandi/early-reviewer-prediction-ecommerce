@@ -1,18 +1,18 @@
-# Python cache
+# Python
 __pycache__/
 *.pyc
 
 # Virtual environment
-charactervenv/
 venv/
+charactervenv/
 
-# DB
+# Database
 db.sqlite3
+
+# OS files
+.DS_Store
+Thumbs.db
 
 # Installers
 *.exe
 *.msi
-
-# IDE
-.idea/
-.vscode/

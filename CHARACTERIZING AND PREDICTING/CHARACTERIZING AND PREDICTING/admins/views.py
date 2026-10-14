@@ -2,6 +2,7 @@ from django.db.models import Count, Avg
 from django.shortcuts import render, redirect, get_object_or_404
 
 from admins.forms import UploadForm
+from admins.early_reviewers import build_prediction_report, build_reviewer_prediction_report
 from admins.models import Prodcuts
 from user.models import Purchase, Feedback
 
@@ -14,6 +15,7 @@ def index(request):
             request.session['userid']=1
             request.session['username']='admin'
             return redirect('admins:home')
+        return render(request,'admins/index.html',{'msg':'Invalid admin username or password'})
     return render(request,'admins/index.html',)
 
 def home(request):
@@ -64,5 +66,22 @@ def charts3(request,chart_type):
     return render(request,'admins/charts3.html',{'chart_type':chart_type,'d1':d1,'d2':d2})
 
 def logout(request):
-
+    request.session.flush()
     return redirect('admins:index')
+
+def early_reviewers(request):
+    """Results page: predicts early reviewers and predicts product ratings from early reviews."""
+    source = request.GET.get('source') or None
+    if source not in ('amazon', 'yelp'):
+        source = None
+    report = build_prediction_report(source=source)
+    reviewer_report = build_reviewer_prediction_report(source=source)
+    chart_rows = report['rows'][:15]      # top 15 items by review count for the chart
+    return render(request, 'admins/early_reviewers.html', {
+        'report': report,
+        'chart_rows': chart_rows,
+        'table_rows': report['rows'][:100],
+        'reviewer_report': reviewer_report,
+        'reviewer_rows': reviewer_report['rows'][:100],
+        'source': source or 'all',
+    })

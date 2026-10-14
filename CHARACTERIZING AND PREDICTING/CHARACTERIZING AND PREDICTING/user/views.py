@@ -3,7 +3,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from admins.models import Prodcuts
 from user.forms import UsersForm, PurchaseForm
 from user.models import Users, Purchase, Feedback
-from user.words import positive_words, negative_words
+from user.sentiment import get_sentiment
 
 
 def home(request):
@@ -43,8 +43,6 @@ def viewratings(request,pk):
     return render(request,'user/viewratings.html',{'feedbacks':fedbck})
 
 def addratings(request,pk):
-    pos,neg=0,0
-    sen='pending'
     pro = get_object_or_404(Prodcuts, pk=pk)
     uid = request.session['userid']
     uses = get_object_or_404(Users, id=uid)
@@ -57,18 +55,7 @@ def addratings(request,pk):
     if request.method=="POST":
         ratings=request.POST.get('rating','')
         comments=request.POST.get('comment','')
-        for pword in positive_words:
-            if pword in comments:
-                pos=pos+1
-        for nword in negative_words:
-            if nword in comments:
-                neg=neg+1
-        if pos>neg:
-            sen='positive'
-        elif neg>pos:
-            sen='negative'
-        elif neg==pos:
-            sen='neutral'
+        sen=get_sentiment(comments)
         if Feedback.objects.create(user=uses,product=pro,isPurchased=stat,rating=ratings,review=comments,sentiment=sen):
             return redirect('user:home')
     return render(request,'user/addratings.html',{'pro':pro})
@@ -78,13 +65,12 @@ def index(request):
     if request.method=="POST":
         username=request.POST.get('username','')
         password=request.POST.get('password','')
-        try:
-            users=Users.objects.get(username=username,password=password)
+        users=Users.objects.filter(username=username.strip(),password=password).order_by('id').first()
+        if users:
             request.session['userid']=users.id
             request.session['username']=users.username
             return redirect('user:home')
-        except:
-            message="User name and password are not matching..."
+        message="User name and password are not matching..."
     return render(request,'user/index.html',{'msg':message})
 
 def registration(request):
@@ -101,5 +87,5 @@ def registration(request):
     return render(request,'user/registration.html',{'form':users})
 
 def logout(request):
-
+    request.session.flush()
     return redirect('user:index')
